@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "twitter-sentiment"
+version = "1.0.0"
+description = "Binary sentiment classification of tweets: classical ML and LSTM compared"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "pandas",
+    "scikit-learn",
+    "nltk>=3.8",
+    "matplotlib",
+    "wordcloud",
+    "xgboost",
+    "joblib",
+]
+
+[project.optional-dependencies]
+lstm = ["tensorflow>=2.16"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,14 @@
+{
+  "n_tweets": 100000,
+  "n_per_class": {
+    "negative": 50000,
+    "positive": 50000
+  },
+  "n_empty_tweets": 0,
+  "words_per_tweet": {
+    "mean": 13.12,
+    "median": 12.0,
+    "min": 1,
+    "max": 35
+  }
+}
