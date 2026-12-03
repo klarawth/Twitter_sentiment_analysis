@@ -3,7 +3,8 @@
 Reads whichever of results/metrics/{classical,lstm}.csv exist.
 
 Output
-    results/summary.md                        mean ± standard deviation over the folds
+    results/summary.md                        best setting per model, and all settings with
+                                              mean ± standard deviation over the folds
     results/figures/accuracy_comparison.png   accuracy of every model
     results/figures/confusion_matrices.png    best model of each approach
 """
@@ -33,29 +34,83 @@ def load_results():
     return results.sort_values(["approach", "model", "features", "fold"])
 
 
-def write_table(summary):
+def chosen_settings(results):
+    """For every model and feature setting: the settings chosen by tuning, with how many folds chose them."""
+    if "params" not in results.columns:
+        return {}
+    settings = {}
+    for (model, features), group in results.dropna(subset=["params"]).groupby(["model", "features"]):
+        counts = group["params"].value_counts()
+        settings[(model, features)] = "; ".join(
+            f"{params} ({count}×)" if len(counts) > 1 else params for params, count in counts.items()
+        )
+    return settings
+
+
+def best_per_model(summary):
+    """Best feature setting per model.
+
+    For the tuned classical models it is chosen by the accuracy on the validation
+    data, so the test folds are not used for this choice either. The LSTM variants
+    are all listed.
+    """
+    parts = []
+    for approach in APPROACHES:
+        part = summary[summary["approach"] == approach]
+        if part.empty:
+            continue
+        if approach == "Classical ML" and "val_accuracy_mean" in part and part["val_accuracy_mean"].notna().all():
+            part = part.loc[part.groupby("model", observed=True)["val_accuracy_mean"].idxmax()]
+        parts.append(part.sort_values("accuracy_mean", ascending=False))
+    return pd.concat(parts)
+
+
+def write_table(results, summary):
     def fmt(row, metric):
         mean = 100 * row[f"{metric}_mean"]
         if row["n_folds"] > 1:
             return f"{mean:.2f} ± {100 * row[f'{metric}_std']:.2f}"
         return f"{mean:.2f}"
 
-    lines = []
+    settings = chosen_settings(results)
+    lines = [
+        "### Best setting per model",
+        "",
+        "| Approach | Model | Features / input | Accuracy (%) | F1 (%) |",
+        "|---|---|---|---|---|",
+    ]
+    for _, row in best_per_model(summary).iterrows():
+        lines.append(f"| {row['approach']} | {row['model']} | {row['features']} | "
+                     f"{fmt(row, 'accuracy')} | {fmt(row, 'f1')} |")
+    lines += [
+        "",
+        "For the classical models, the feature setting is the one with the highest accuracy on the validation data.",
+        "",
+    ]
+
     for approach in APPROACHES:
         part = summary[summary["approach"] == approach].sort_values("accuracy_mean", ascending=False)
         if part.empty:
             continue
-        lines += [
-            f"### {approach}",
-            "",
-            "| Model | Features / input | Folds | Accuracy (%) | Precision (%) | Recall (%) | F1 (%) |",
-            "|---|---|---|---|---|---|---|",
-        ]
+        with_settings = approach == "Classical ML" and bool(settings)
+        header = "| Model | Features / input | Folds | Accuracy (%) | Precision (%) | Recall (%) | F1 (%) |"
+        rule = "|---|---|---|---|---|---|---|"
+        if with_settings:
+            header += " Validation accuracy (%) | Chosen settings |"
+            rule += "---|---|"
+        lines += [f"### {approach}", "", header, rule]
         for _, row in part.iterrows():
             values = " | ".join(fmt(row, m) for m in METRIC_COLUMNS)
-            lines.append(f"| {row['model']} | {row['features']} | {row['n_folds']} | {values} |")
+            line = f"| {row['model']} | {row['features']} | {row['n_folds']} | {values} |"
+            if with_settings:
+                chosen = settings.get((row["model"], row["features"]), "")
+                line += f" {100 * row['val_accuracy_mean']:.2f} | {chosen} |"
+            lines.append(line)
         lines.append("")
     lines.append("Mean ± standard deviation over the test folds. Precision, recall and F1 are macro averages over both classes.")
+    if settings:
+        lines.append("Chosen settings: the values selected on the validation data in each fold "
+                     "(vocabulary = number of most frequent words, and of word pairs if used).")
     (RESULTS_DIR / "summary.md").write_text("\n".join(lines) + "\n")
 
 
@@ -103,7 +158,9 @@ def plot_accuracy(summary):
 
 
 def plot_confusion_matrices(results, summary):
-    best = [summary[summary["approach"] == a].nlargest(1, "accuracy_mean") for a in APPROACHES]
+    # Best model per approach among the settings listed in "Best setting per model".
+    candidates = best_per_model(summary)
+    best = [candidates[candidates["approach"] == a].nlargest(1, "accuracy_mean") for a in APPROACHES]
     best = [b.iloc[0] for b in best if not b.empty]
 
     fig, axes = plt.subplots(1, len(best), figsize=(4.6 * len(best), 4.4), squeeze=False)
@@ -132,7 +189,7 @@ def main():
     results = load_results()
     summary = summarize(results)
     summary = summary[summary["n_folds"] > 0]
-    write_table(summary)
+    write_table(results, summary)
     plot_accuracy(summary)
     plot_confusion_matrices(results, summary)
     print((RESULTS_DIR / "summary.md").read_text())

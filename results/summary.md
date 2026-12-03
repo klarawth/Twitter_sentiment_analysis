@@ -1,31 +1,48 @@
+### Best setting per model
+
+| Approach | Model | Features / input | Accuracy (%) | F1 (%) |
+|---|---|---|---|---|
+| Classical ML | Logistic regression | TF-IDF, unigrams + bigrams | 78.30 ± 0.22 | 78.30 ± 0.22 |
+| Classical ML | XGBoost | Bag of words, unigrams + bigrams | 77.93 ± 0.28 | 77.91 ± 0.28 |
+| Classical ML | Naive Bayes | Bag of words, unigrams + bigrams | 77.34 ± 0.49 | 77.34 ± 0.48 |
+| Classical ML | Random forest | TF-IDF, unigrams + bigrams | 77.02 ± 0.23 | 77.02 ± 0.23 |
+| Classical ML | Decision tree | Bag of words, unigrams | 73.27 ± 0.38 | 73.25 ± 0.38 |
+| Classical ML | kNN | Bag of words, unigrams | 69.89 ± 0.43 | 69.65 ± 0.41 |
+| LSTM | LSTM | Trainable embedding layer | 77.84 ± 0.25 | 77.83 ± 0.25 |
+| LSTM | Bidirectional LSTM | Trainable embedding layer | 77.82 ± 0.22 | 77.82 ± 0.22 |
+| LSTM | LSTM | Skip-gram embeddings (frozen) | 76.56 ± 0.54 | 76.52 ± 0.57 |
+| LSTM | Bidirectional LSTM | Skip-gram embeddings (frozen) | 76.35 ± 0.65 | 76.31 ± 0.69 |
+
+For the classical models, the feature setting is the one with the highest accuracy on the validation data.
+
 ### Classical ML
 
-| Model | Features / input | Folds | Accuracy (%) | Precision (%) | Recall (%) | F1 (%) |
-|---|---|---|---|---|---|---|
-| Logistic regression | TF-IDF, unigrams + bigrams | 5 | 78.27 ± 0.25 | 78.29 ± 0.24 | 78.27 ± 0.25 | 78.26 ± 0.25 |
-| Logistic regression | Bag of words, unigrams + bigrams | 5 | 77.89 ± 0.16 | 77.92 ± 0.16 | 77.89 ± 0.16 | 77.88 ± 0.16 |
-| Logistic regression | TF-IDF, unigrams | 5 | 77.32 ± 0.22 | 77.33 ± 0.22 | 77.32 ± 0.22 | 77.32 ± 0.22 |
-| Logistic regression | Bag of words, unigrams | 5 | 77.18 ± 0.25 | 77.20 ± 0.25 | 77.18 ± 0.25 | 77.18 ± 0.25 |
-| Naive Bayes | Bag of words, unigrams + bigrams | 5 | 77.15 ± 0.44 | 77.15 ± 0.44 | 77.15 ± 0.44 | 77.15 ± 0.44 |
-| Random forest | TF-IDF, unigrams + bigrams | 5 | 76.94 ± 0.19 | 76.94 ± 0.20 | 76.94 ± 0.19 | 76.94 ± 0.19 |
-| Random forest | TF-IDF, unigrams | 5 | 76.62 ± 0.20 | 76.62 ± 0.20 | 76.62 ± 0.20 | 76.61 ± 0.20 |
-| Naive Bayes | TF-IDF, unigrams + bigrams | 5 | 76.58 ± 0.43 | 76.58 ± 0.43 | 76.58 ± 0.43 | 76.58 ± 0.43 |
-| Random forest | Bag of words, unigrams + bigrams | 5 | 76.37 ± 0.22 | 76.39 ± 0.22 | 76.37 ± 0.22 | 76.37 ± 0.22 |
-| Naive Bayes | Bag of words, unigrams | 5 | 76.29 ± 0.40 | 76.29 ± 0.40 | 76.29 ± 0.40 | 76.29 ± 0.40 |
-| Random forest | Bag of words, unigrams | 5 | 76.02 ± 0.34 | 76.05 ± 0.35 | 76.02 ± 0.34 | 76.01 ± 0.34 |
-| Naive Bayes | TF-IDF, unigrams | 5 | 75.74 ± 0.44 | 75.74 ± 0.44 | 75.74 ± 0.44 | 75.74 ± 0.44 |
-| XGBoost | Bag of words, unigrams + bigrams | 5 | 75.39 ± 0.46 | 75.53 ± 0.61 | 75.39 ± 0.46 | 75.36 ± 0.43 |
-| XGBoost | TF-IDF, unigrams + bigrams | 5 | 75.20 ± 0.52 | 75.42 ± 0.61 | 75.20 ± 0.52 | 75.14 ± 0.51 |
-| XGBoost | Bag of words, unigrams | 5 | 75.09 ± 0.47 | 75.15 ± 0.57 | 75.09 ± 0.47 | 75.07 ± 0.44 |
-| XGBoost | TF-IDF, unigrams | 5 | 74.94 ± 0.44 | 75.02 ± 0.53 | 74.94 ± 0.44 | 74.92 ± 0.41 |
-| Decision tree | Bag of words, unigrams | 5 | 71.05 ± 0.46 | 71.06 ± 0.47 | 71.05 ± 0.46 | 71.05 ± 0.46 |
-| Decision tree | Bag of words, unigrams + bigrams | 5 | 71.04 ± 0.32 | 71.04 ± 0.32 | 71.04 ± 0.32 | 71.03 ± 0.32 |
-| Decision tree | TF-IDF, unigrams + bigrams | 5 | 70.56 ± 0.25 | 70.57 ± 0.25 | 70.56 ± 0.25 | 70.56 ± 0.25 |
-| Decision tree | TF-IDF, unigrams | 5 | 70.39 ± 0.30 | 70.39 ± 0.30 | 70.39 ± 0.30 | 70.39 ± 0.30 |
-| kNN (k=3) | TF-IDF, unigrams + bigrams | 5 | 63.94 ± 0.40 | 65.90 ± 0.38 | 63.94 ± 0.40 | 62.79 ± 0.46 |
-| kNN (k=3) | Bag of words, unigrams + bigrams | 5 | 63.41 ± 0.52 | 66.45 ± 0.45 | 63.41 ± 0.52 | 61.63 ± 0.64 |
-| kNN (k=3) | Bag of words, unigrams | 5 | 61.83 ± 0.40 | 66.78 ± 0.43 | 61.83 ± 0.40 | 58.79 ± 0.52 |
-| kNN (k=3) | TF-IDF, unigrams | 5 | 61.58 ± 0.24 | 65.21 ± 0.22 | 61.58 ± 0.24 | 59.15 ± 0.32 |
+| Model | Features / input | Folds | Accuracy (%) | Precision (%) | Recall (%) | F1 (%) | Validation accuracy (%) | Chosen settings |
+|---|---|---|---|---|---|---|---|---|
+| Logistic regression | Bag of words, unigrams + bigrams | 5 | 78.31 ± 0.26 | 78.34 ± 0.26 | 78.31 ± 0.26 | 78.30 ± 0.26 | 78.19 | vocabulary=20000, C=0.3 (3×); vocabulary=20000, C=1 (1×); vocabulary=5000, C=0.3 (1×) |
+| Logistic regression | TF-IDF, unigrams + bigrams | 5 | 78.30 ± 0.22 | 78.33 ± 0.21 | 78.30 ± 0.22 | 78.30 ± 0.22 | 78.29 | vocabulary=10000, C=1 (2×); vocabulary=20000, C=0.3 (2×); vocabulary=10000, C=0.3 (1×) |
+| XGBoost | Bag of words, unigrams + bigrams | 5 | 77.93 ± 0.28 | 78.03 ± 0.27 | 77.93 ± 0.28 | 77.91 ± 0.28 | 77.72 | vocabulary=5000, max_depth=8, n_trees=500 (2×); vocabulary=5000, max_depth=8, n_trees=347 (1×); vocabulary=5000, max_depth=6, n_trees=495 (1×); vocabulary=5000, max_depth=8, n_trees=498 (1×) |
+| XGBoost | Bag of words, unigrams | 5 | 77.73 ± 0.34 | 77.81 ± 0.33 | 77.73 ± 0.34 | 77.72 ± 0.34 | 77.62 | vocabulary=5000, max_depth=8, n_trees=434 (1×); vocabulary=5000, max_depth=8, n_trees=417 (1×); vocabulary=5000, max_depth=8, n_trees=327 (1×); vocabulary=5000, max_depth=6, n_trees=500 (1×); vocabulary=5000, max_depth=8, n_trees=499 (1×) |
+| Logistic regression | TF-IDF, unigrams | 5 | 77.48 ± 0.21 | 77.50 ± 0.21 | 77.48 ± 0.21 | 77.48 ± 0.21 | 77.46 | vocabulary=20000, C=1 (4×); vocabulary=10000, C=0.3 (1×) |
+| XGBoost | TF-IDF, unigrams + bigrams | 5 | 77.41 ± 0.29 | 77.52 ± 0.27 | 77.41 ± 0.29 | 77.39 ± 0.30 | 77.21 | vocabulary=5000, max_depth=6, n_trees=456 (1×); vocabulary=5000, max_depth=6, n_trees=500 (1×); vocabulary=5000, max_depth=6, n_trees=494 (1×); vocabulary=5000, max_depth=6, n_trees=496 (1×); vocabulary=5000, max_depth=8, n_trees=408 (1×) |
+| Naive Bayes | Bag of words, unigrams + bigrams | 5 | 77.34 ± 0.49 | 77.35 ± 0.49 | 77.34 ± 0.49 | 77.34 ± 0.48 | 77.22 | vocabulary=20000, alpha=1 (2×); vocabulary=20000, alpha=3 (2×); vocabulary=10000, alpha=3 (1×) |
+| Logistic regression | Bag of words, unigrams | 5 | 77.30 ± 0.25 | 77.32 ± 0.25 | 77.30 ± 0.25 | 77.30 ± 0.25 | 77.20 | vocabulary=20000, C=0.3 (3×); vocabulary=20000, C=0.1 (1×); vocabulary=5000, C=0.3 (1×) |
+| Random forest | Bag of words, unigrams + bigrams | 5 | 77.17 ± 0.29 | 77.17 ± 0.28 | 77.17 ± 0.29 | 77.17 ± 0.29 | 77.04 | vocabulary=5000, min_samples_leaf=2 |
+| XGBoost | TF-IDF, unigrams | 5 | 77.15 ± 0.23 | 77.24 ± 0.22 | 77.15 ± 0.23 | 77.13 ± 0.23 | 76.97 | vocabulary=5000, max_depth=8, n_trees=461 (1×); vocabulary=5000, max_depth=8, n_trees=363 (1×); vocabulary=5000, max_depth=6, n_trees=482 (1×); vocabulary=5000, max_depth=8, n_trees=447 (1×); vocabulary=5000, max_depth=4, n_trees=500 (1×) |
+| Random forest | TF-IDF, unigrams + bigrams | 5 | 77.02 ± 0.23 | 77.03 ± 0.23 | 77.02 ± 0.23 | 77.02 ± 0.23 | 77.15 | vocabulary=5000, min_samples_leaf=2 (4×); vocabulary=5000, min_samples_leaf=1 (1×) |
+| Naive Bayes | TF-IDF, unigrams + bigrams | 5 | 77.01 ± 0.35 | 77.04 ± 0.36 | 77.01 ± 0.35 | 77.01 ± 0.35 | 76.84 | vocabulary=20000, alpha=10 (3×); vocabulary=20000, alpha=3 (1×); vocabulary=10000, alpha=10 (1×) |
+| Random forest | Bag of words, unigrams | 5 | 76.87 ± 0.22 | 76.87 ± 0.22 | 76.87 ± 0.22 | 76.87 ± 0.22 | 76.88 | vocabulary=5000, min_samples_leaf=2 |
+| Random forest | TF-IDF, unigrams | 5 | 76.63 ± 0.17 | 76.64 ± 0.16 | 76.63 ± 0.17 | 76.63 ± 0.17 | 76.63 | vocabulary=5000, min_samples_leaf=2 (4×); vocabulary=5000, min_samples_leaf=1 (1×) |
+| Naive Bayes | Bag of words, unigrams | 5 | 76.46 ± 0.44 | 76.47 ± 0.45 | 76.46 ± 0.44 | 76.45 ± 0.44 | 76.42 | vocabulary=10000, alpha=10 (2×); vocabulary=20000, alpha=1 (1×); vocabulary=20000, alpha=10 (1×); vocabulary=20000, alpha=3 (1×) |
+| Naive Bayes | TF-IDF, unigrams | 5 | 76.24 ± 0.38 | 76.28 ± 0.39 | 76.24 ± 0.38 | 76.23 ± 0.38 | 76.07 | vocabulary=10000, alpha=10 (2×); vocabulary=5000, alpha=10 (1×); vocabulary=20000, alpha=3 (1×); vocabulary=20000, alpha=10 (1×) |
+| Decision tree | Bag of words, unigrams + bigrams | 5 | 73.34 ± 0.48 | 73.38 ± 0.47 | 73.34 ± 0.48 | 73.33 ± 0.48 | 73.26 | vocabulary=5000, min_samples_leaf=20 |
+| Decision tree | Bag of words, unigrams | 5 | 73.27 ± 0.38 | 73.32 ± 0.37 | 73.27 ± 0.38 | 73.25 ± 0.38 | 73.27 | vocabulary=5000, min_samples_leaf=20 |
+| Decision tree | TF-IDF, unigrams | 5 | 71.51 ± 0.48 | 71.52 ± 0.48 | 71.51 ± 0.48 | 71.51 ± 0.48 | 71.77 | vocabulary=5000, min_samples_leaf=20 (4×); vocabulary=5000, min_samples_leaf=50 (1×) |
+| Decision tree | TF-IDF, unigrams + bigrams | 5 | 71.48 ± 0.53 | 71.50 ± 0.52 | 71.48 ± 0.53 | 71.47 ± 0.53 | 71.71 | vocabulary=5000, min_samples_leaf=20 (3×); vocabulary=5000, min_samples_leaf=50 (2×) |
+| kNN | Bag of words, unigrams | 5 | 69.89 ± 0.43 | 70.56 ± 0.66 | 69.89 ± 0.43 | 69.65 ± 0.41 | 69.88 | vocabulary=20000, n_neighbors=49 (3×); vocabulary=20000, n_neighbors=35 (2×) |
+| kNN | Bag of words, unigrams + bigrams | 5 | 68.67 ± 0.47 | 69.65 ± 0.45 | 68.67 ± 0.47 | 68.27 ± 0.62 | 68.63 | vocabulary=20000, n_neighbors=49 (2×); vocabulary=5000, n_neighbors=35 (1×); vocabulary=10000, n_neighbors=49 (1×); vocabulary=5000, n_neighbors=21 (1×) |
+| kNN | TF-IDF, unigrams + bigrams | 5 | 66.99 ± 2.68 | 67.40 ± 3.19 | 66.99 ± 2.68 | 66.83 ± 2.51 | 67.35 | vocabulary=20000, n_neighbors=49 (3×); vocabulary=5000, n_neighbors=5 (2×) |
+| kNN | TF-IDF, unigrams | 5 | 66.09 ± 4.54 | 67.65 ± 3.74 | 66.09 ± 4.54 | 65.13 ± 5.56 | 66.35 | vocabulary=20000, n_neighbors=49 (3×); vocabulary=5000, n_neighbors=3 (2×) |
 
 ### LSTM
 
@@ -37,3 +54,4 @@
 | Bidirectional LSTM | Skip-gram embeddings (frozen) | 5 | 76.35 ± 0.65 | 76.53 ± 0.55 | 76.35 ± 0.65 | 76.31 ± 0.69 |
 
 Mean ± standard deviation over the test folds. Precision, recall and F1 are macro averages over both classes.
+Chosen settings: the values selected on the validation data in each fold (vocabulary = number of most frequent words, and of word pairs if used).

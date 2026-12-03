@@ -46,10 +46,15 @@ def save_results(rows, path):
 def summarize(results):
     """Mean and standard deviation of each metric over the folds, per model."""
     group = ["approach", "model", "features"]
-    summary = results.groupby(group, sort=False).agg(
+    extra = {}
+    if "val_accuracy" in results.columns:
+        # Accuracy on the validation data that was used to choose the settings (tuned models only).
+        extra["val_accuracy_mean"] = ("val_accuracy", "mean")
+    summary = results.groupby(group, sort=False, observed=True).agg(
         n_folds=("fold", "nunique"),
         **{f"{m}_mean": (m, "mean") for m in METRIC_COLUMNS},
         **{f"{m}_std": (m, "std") for m in METRIC_COLUMNS},
+        **extra,
     )
     return summary.reset_index()
 
