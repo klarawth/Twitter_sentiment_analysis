@@ -34,7 +34,7 @@ This was a course project at the National University of Singapore (NUS).
 
 **The best model is an LSTM with pre-trained GloVe Twitter word vectors (79.5 % accuracy), followed by a simple logistic regression on TF-IDF features of single words and word pairs (78.3 %).** An LSTM that learns its word vectors from the tweets alone reaches 77.9 % and does not outperform the best classical models. The pre-trained word vectors add a small gain of about one percentage point.
 
-Best setting of each model (accuracy on the held-out test folds, mean ± standard deviation over 5 folds). For the classical models, the feature setting with the highest accuracy on the validation data is shown:
+Best setting of each model (accuracy on the held-out test folds, mean ± standard deviation over 5 folds). For the classical models, the feature setting with the highest accuracy on the validation part is shown:
 
 | Approach | Model | Best features / embeddings | Accuracy (%) | F1 (%) |
 |---|---|---|---|---|
@@ -158,11 +158,11 @@ Both are computed for two vocabularies: the most frequent **unigrams** (single w
 | Naive Bayes | Uses Bayes' rule, P(class \| words) ∝ P(words \| class) · P(class), assuming words occur independently of each other. | multinomial, smoothing *α* ∈ {0.3, 1, 3, 10}, vocabulary ∈ {5,000, 10,000, 20,000} |
 | Decision tree | Splits the tweets step by step by single features until it reaches a class. | entropy criterion, minimum number of tweets per leaf ∈ {1, 5, 20, 50}, vocabulary 5,000 |
 | Random forest | Trains many decision trees on random subsets of data and features and takes the majority vote. | 100 trees, minimum number of tweets per leaf ∈ {1, 2, 5}, vocabulary 5,000 |
-| XGBoost | Builds trees one after another, each one correcting the errors of the previous ones (gradient boosting). | maximum tree depth ∈ {4, 6, 8}, trees are added (up to 500) until the loss on the validation data has not improved for 20 rounds, vocabulary 5,000 |
+| XGBoost | Builds trees one after another, each one correcting the errors of the previous ones (gradient boosting). | maximum tree depth ∈ {4, 6, 8}, trees are added (up to 500) until the loss on the validation part has not improved for 20 rounds, vocabulary 5,000 |
 
 The tree-based models use a fixed vocabulary of 5,000 because rare words are hardly ever used for a split.
 
-**Tuning:** Within every fold, 10 % of the training tweets are held back as validation data (the same split as for the LSTMs). Every combination of the values above is trained on the remaining 90 % and scored on the validation data. Only the combination with the highest validation accuracy is evaluated on the test fold. The final models are therefore trained on 90 % of the training tweets, like the LSTMs. For kNN, the neighbours are searched once for the largest *k*, and the votes for all smaller *k* are read off the same list. The feature setting shown for each model in the [results](#results) is chosen the same way, by its validation accuracy.
+**Tuning:** In every round of the cross-validation, each combination of the values above is trained on the training part and compared on the validation part (see [Evaluation](#evaluation)). Only the best combination is evaluated on the test part. The feature setting shown for each model in the [results](#results) is chosen the same way. For kNN, the neighbours only need to be searched once for the largest *k*, because the votes for all smaller *k* can be read off the same list.
 
 ### 2. Recurrent neural networks (LSTM)
 
@@ -181,16 +181,17 @@ Each word is represented by a vector of 100 numbers (word embedding). Words with
 
 Skip-gram and GloVe both place words close together if they appear in similar contexts, and neither uses any sentiment labels. GloVe knows about 98 % of the 5,000 and about 88 % of the 20,000 most frequent words. The remaining words start with small random vectors. To match the GloVe vocabulary, the placeholders `mention`, `url` and `hashtag` are mapped to GloVe's `<user>`, `<url>` and `<hashtag>`, and numbers to `<number>`. The GloVe file is read once, and the vectors needed are then cached in `data/processed/`.
 
-Unlike the classical models, a recurrent network reads a tweet word by word and keeps an internal state that summarises what it has read so far. In *"I am not happy"*, it has seen *not* before *happy*. The model is an **LSTM** [6]: a recurrent layer with 100 units that uses three gates (forget, input, output) to decide what to keep, add and pass on, followed by a single output unit with a sigmoid function. Training uses the Adam optimiser, binary cross-entropy loss and batches of 128 tweets for up to 20 epochs. Training stops early when the loss on the validation data has not improved for 2 epochs, and the best weights are restored.
+Unlike the classical models, a recurrent network reads a tweet word by word and keeps an internal state that summarises what it has read so far. In *"I am not happy"*, it has seen *not* before *happy*. The model is an **LSTM** [6]: a recurrent layer with 100 units that uses three gates (forget, input, output) to decide what to keep, add and pass on, followed by a single output unit with a sigmoid function. Training uses the Adam optimiser, binary cross-entropy loss and batches of 128 tweets for up to 20 epochs. Training stops early when the loss on the validation part has not improved for 2 epochs, and the best weights are restored.
 
-**Tuning:** As for the classical models, every combination of vocabulary size (5,000 or 20,000 words) and dropout (0 or 0.4) is trained on 90 % of the training tweets and scored on the validation data, and only the best one is evaluated on the test fold. With a dropout of 0.4, 40 % of the inputs to the LSTM are randomly set to zero in every training step, which makes it harder for the model to memorise single training tweets. A bidirectional LSTM, which reads the tweet in both directions, can be added with `--architectures lstm bilstm`, but it is not part of the results above.
+**Tuning:** As for the classical models, each combination of vocabulary size (5,000 or 20,000 words) and dropout (0 or 0.4) is trained on the training part and compared on the validation part, and only the best one is evaluated on the test part. With a dropout of 0.4, 40 % of the inputs to the LSTM are randomly set to zero in every training step, which makes it harder for the model to memorise single training tweets. A bidirectional LSTM, which reads the tweet in both directions, can be added with `--architectures lstm bilstm`, but it is not part of the results above.
 
 ---
 
 ## Evaluation
 
-- **Same folds for every model:** The 100,000 tweets are split once into 5 stratified folds (each fold has the same share of positive and negative tweets, fixed random seed). Each model is trained 5 times, each time on 4 folds, and tested on the remaining fold.
-- **Validation data:** All models need data to choose their settings, and the LSTMs also to decide when to stop training. For this, the same 10 % of the training folds are held back for all models. The test fold is never used for such decisions.
+- **Same splits for every model:** The 100,000 tweets are split once into 5 stratified folds of 20,000 tweets (each fold has the same share of positive and negative tweets, fixed random seed). All models use exactly these splits.
+- **Three parts per round:** Each model is evaluated in 5 rounds. In each round, one fold is the **test part** (20,000 tweets). Of the remaining 80,000 tweets, 10 % are held back as the **validation part** (8,000 tweets), and the rest is the **training part** (72,000 tweets).
+- **What the parts are used for:** The models learn from the training part. The validation part is used to choose the settings of each model and, for the LSTMs, to decide when to stop training. The test part is used only at the end, to measure the accuracy.
 - **Metrics:** Accuracy is the main metric, which is a fair measure because the classes are balanced. Precision, recall and F1 score (averaged over both classes) and the confusion matrices show whether a model handles positive and negative tweets equally well. All numbers are reported as mean ± standard deviation over the test folds.
 
 ---
@@ -203,7 +204,7 @@ Without prior knowledge, the stronger models end up close together: logistic reg
 
 ### Why simple models work so well, and what prior knowledge adds
 
-In short texts, the sentiment is carried mostly by a few words ("love", "sad") and by short combinations such as "not good", which the word pairs and the kept negation words capture directly. A linear model can weight these words immediately, and its weights show which words push a tweet towards positive or negative. An LSTM, in contrast, has to learn the meaning of words from at most 80,000 training tweets per fold, which is not much for a neural network: many words occur too seldom to learn anything useful about them. Pre-trained word vectors address exactly this. With GloVe, a word that the model has rarely or never seen in training already lies close to similar, more frequent words, so what the LSTM learns about *great* carries over to *fabulous*. This also explains why the larger vocabulary only helped with GloVe. The skip-gram vectors work in a similar way but are learned from far less text, which makes them the weakest LSTM variant.
+In short texts, the sentiment is carried mostly by a few words ("love", "sad") and by short combinations such as "not good", which the word pairs and the kept negation words capture directly. A linear model can weight these words immediately, and its weights show which words push a tweet towards positive or negative. An LSTM, in contrast, has to learn the meaning of words from 72,000 training tweets per round, which is not much for a neural network: many words occur too seldom to learn anything useful about them. Pre-trained word vectors address exactly this. With GloVe, a word that the model has rarely or never seen in training already lies close to similar, more frequent words, so what the LSTM learns about *great* carries over to *fabulous*. This also explains why the larger vocabulary only helped with GloVe. The skip-gram vectors work in a similar way but are learned from far less text, which makes them the weakest LSTM variant.
 
 ### Limitations
 
