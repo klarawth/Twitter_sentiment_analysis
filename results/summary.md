@@ -8,12 +8,12 @@
 | Classical ML | Random forest | TF-IDF, unigrams + bigrams | 77.02 ± 0.23 | 77.02 ± 0.23 |
 | Classical ML | Decision tree | Bag of words, unigrams | 73.27 ± 0.38 | 73.25 ± 0.38 |
 | Classical ML | kNN | Bag of words, unigrams | 69.89 ± 0.43 | 69.65 ± 0.41 |
-| LSTM | LSTM | Trainable embedding layer | 77.84 ± 0.25 | 77.83 ± 0.25 |
-| LSTM | Bidirectional LSTM | Trainable embedding layer | 77.82 ± 0.22 | 77.82 ± 0.22 |
-| LSTM | LSTM | Skip-gram embeddings (frozen) | 76.56 ± 0.54 | 76.52 ± 0.57 |
-| LSTM | Bidirectional LSTM | Skip-gram embeddings (frozen) | 76.35 ± 0.65 | 76.31 ± 0.69 |
+| LSTM | LSTM | GloVe Twitter (fine-tuned) | 79.52 ± 0.29 | 79.52 ± 0.29 |
+| LSTM | LSTM | GloVe Twitter (frozen) | 78.91 ± 0.39 | 78.91 ± 0.38 |
+| LSTM | LSTM | Trainable embedding layer | 77.85 ± 0.28 | 77.85 ± 0.27 |
+| LSTM | LSTM | Skip-gram embeddings (frozen) | 76.84 ± 0.26 | 76.83 ± 0.26 |
 
-For the classical models, the feature setting is the one with the highest accuracy on the validation data.
+For the classical models, the feature setting is the one with the highest accuracy on the validation data; for the LSTMs, all kinds of word vectors are listed.
 
 ### Classical ML
 
@@ -38,7 +38,7 @@ For the classical models, the feature setting is the one with the highest accura
 | Decision tree | Bag of words, unigrams + bigrams | 5 | 73.34 ± 0.48 | 73.38 ± 0.47 | 73.34 ± 0.48 | 73.33 ± 0.48 | 73.26 | vocabulary=5000, min_samples_leaf=20 |
 | Decision tree | Bag of words, unigrams | 5 | 73.27 ± 0.38 | 73.32 ± 0.37 | 73.27 ± 0.38 | 73.25 ± 0.38 | 73.27 | vocabulary=5000, min_samples_leaf=20 |
 | Decision tree | TF-IDF, unigrams | 5 | 71.51 ± 0.48 | 71.52 ± 0.48 | 71.51 ± 0.48 | 71.51 ± 0.48 | 71.77 | vocabulary=5000, min_samples_leaf=20 (4×); vocabulary=5000, min_samples_leaf=50 (1×) |
-| Decision tree | TF-IDF, unigrams + bigrams | 5 | 71.48 ± 0.53 | 71.50 ± 0.52 | 71.48 ± 0.53 | 71.47 ± 0.53 | 71.71 | vocabulary=5000, min_samples_leaf=20 (3×); vocabulary=5000, min_samples_leaf=50 (2×) |
+| Decision tree | TF-IDF, unigrams + bigrams | 5 | 71.48 ± 0.53 | 71.50 ± 0.52 | 71.48 ± 0.53 | 71.47 ± 0.53 | 71.70 | vocabulary=5000, min_samples_leaf=20 (3×); vocabulary=5000, min_samples_leaf=50 (2×) |
 | kNN | Bag of words, unigrams | 5 | 69.89 ± 0.43 | 70.56 ± 0.66 | 69.89 ± 0.43 | 69.65 ± 0.41 | 69.88 | vocabulary=20000, n_neighbors=49 (3×); vocabulary=20000, n_neighbors=35 (2×) |
 | kNN | Bag of words, unigrams + bigrams | 5 | 68.67 ± 0.47 | 69.65 ± 0.45 | 68.67 ± 0.47 | 68.27 ± 0.62 | 68.63 | vocabulary=20000, n_neighbors=49 (2×); vocabulary=5000, n_neighbors=35 (1×); vocabulary=10000, n_neighbors=49 (1×); vocabulary=5000, n_neighbors=21 (1×) |
 | kNN | TF-IDF, unigrams + bigrams | 5 | 66.99 ± 2.68 | 67.40 ± 3.19 | 66.99 ± 2.68 | 66.83 ± 2.51 | 67.35 | vocabulary=20000, n_neighbors=49 (3×); vocabulary=5000, n_neighbors=5 (2×) |
@@ -46,12 +46,12 @@ For the classical models, the feature setting is the one with the highest accura
 
 ### LSTM
 
-| Model | Features / input | Folds | Accuracy (%) | Precision (%) | Recall (%) | F1 (%) |
-|---|---|---|---|---|---|---|
-| LSTM | Trainable embedding layer | 5 | 77.84 ± 0.25 | 77.86 ± 0.25 | 77.84 ± 0.25 | 77.83 ± 0.25 |
-| Bidirectional LSTM | Trainable embedding layer | 5 | 77.82 ± 0.22 | 77.84 ± 0.24 | 77.82 ± 0.22 | 77.82 ± 0.22 |
-| LSTM | Skip-gram embeddings (frozen) | 5 | 76.56 ± 0.54 | 76.74 ± 0.43 | 76.56 ± 0.54 | 76.52 ± 0.57 |
-| Bidirectional LSTM | Skip-gram embeddings (frozen) | 5 | 76.35 ± 0.65 | 76.53 ± 0.55 | 76.35 ± 0.65 | 76.31 ± 0.69 |
+| Model | Features / input | Folds | Accuracy (%) | Precision (%) | Recall (%) | F1 (%) | Validation accuracy (%) | Chosen settings |
+|---|---|---|---|---|---|---|---|---|
+| LSTM | GloVe Twitter (fine-tuned) | 5 | 79.52 ± 0.29 | 79.54 ± 0.30 | 79.52 ± 0.29 | 79.52 ± 0.29 | 79.50 | vocabulary=20000, dropout=0.4 (3×); vocabulary=5000, dropout=0.4 (2×) |
+| LSTM | GloVe Twitter (frozen) | 5 | 78.91 ± 0.39 | 78.93 ± 0.40 | 78.91 ± 0.39 | 78.91 ± 0.38 | 79.05 | vocabulary=20000, dropout=0.4 (4×); vocabulary=5000, dropout=0.4 (1×) |
+| LSTM | Trainable embedding layer | 5 | 77.85 ± 0.28 | 77.88 ± 0.28 | 77.85 ± 0.28 | 77.85 ± 0.27 | 77.93 | vocabulary=5000, dropout=0.4 (2×); vocabulary=5000, dropout=0 (1×); vocabulary=20000, dropout=0 (1×); vocabulary=20000, dropout=0.4 (1×) |
+| LSTM | Skip-gram embeddings (frozen) | 5 | 76.84 ± 0.26 | 76.85 ± 0.25 | 76.84 ± 0.26 | 76.83 ± 0.26 | 76.65 | vocabulary=5000, dropout=0.4 (3×); vocabulary=20000, dropout=0 (1×); vocabulary=20000, dropout=0.4 (1×) |
 
 Mean ± standard deviation over the test folds. Precision, recall and F1 are macro averages over both classes.
-Chosen settings: the values selected on the validation data in each fold (vocabulary = number of most frequent words, and of word pairs if used).
+Chosen settings: the values selected on the validation data in each fold (vocabulary = number of most frequent words, and of word pairs if used; for the LSTMs, the number of words with their own id).

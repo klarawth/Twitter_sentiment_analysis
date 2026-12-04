@@ -84,7 +84,8 @@ def write_table(results, summary):
                      f"{fmt(row, 'accuracy')} | {fmt(row, 'f1')} |")
     lines += [
         "",
-        "For the classical models, the feature setting is the one with the highest accuracy on the validation data.",
+        "For the classical models, the feature setting is the one with the highest accuracy on the validation data; "
+        "for the LSTMs, all kinds of word vectors are listed.",
         "",
     ]
 
@@ -92,7 +93,7 @@ def write_table(results, summary):
         part = summary[summary["approach"] == approach].sort_values("accuracy_mean", ascending=False)
         if part.empty:
             continue
-        with_settings = approach == "Classical ML" and bool(settings)
+        with_settings = any((row["model"], row["features"]) in settings for _, row in part.iterrows())
         header = "| Model | Features / input | Folds | Accuracy (%) | Precision (%) | Recall (%) | F1 (%) |"
         rule = "|---|---|---|---|---|---|---|"
         if with_settings:
@@ -110,7 +111,8 @@ def write_table(results, summary):
     lines.append("Mean ± standard deviation over the test folds. Precision, recall and F1 are macro averages over both classes.")
     if settings:
         lines.append("Chosen settings: the values selected on the validation data in each fold "
-                     "(vocabulary = number of most frequent words, and of word pairs if used).")
+                     "(vocabulary = number of most frequent words, and of word pairs if used; "
+                     "for the LSTMs, the number of words with their own id).")
     (RESULTS_DIR / "summary.md").write_text("\n".join(lines) + "\n")
 
 

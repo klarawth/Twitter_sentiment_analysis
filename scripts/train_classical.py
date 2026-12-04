@@ -55,8 +55,7 @@ NGRAM_NAMES = {"unigram": "unigrams", "unigram+bigram": "unigrams + bigrams"}
 
 # Small search grid per model. "vocabulary" is the number of most frequent words
 # (and, with bigrams, additionally of word pairs) used as features. The tree-based
-# models keep 5,000, because rare words are hardly ever used for a split and a
-# larger vocabulary would mainly slow them down.
+# models keep 5,000, because rare words are hardly ever used for a split.
 SEARCH_SPACE = {
     "knn": {"vocabulary": (5000, 10000, 20000), "n_neighbors": (3, 5, 11, 21, 35, 49)},
     "logreg": {"vocabulary": (5000, 10000, 20000), "C": (0.1, 0.3, 1.0, 3.0, 10.0)},
